@@ -75,20 +75,21 @@ export default function Profile() {
         </div>
       </div>
 
-      <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-        <button
-          onClick={handleLogout}
+      <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <Link
+          href="/notes"
           style={{
             padding: '0.75rem 1.5rem',
-            backgroundColor: '#dc3545',
+            backgroundColor: '#0070f3',
             color: 'white',
             border: 'none',
             borderRadius: '4px',
-            cursor: 'pointer'
+            textDecoration: 'none',
+            display: 'inline-block'
           }}
         >
-          Logout
-        </button>
+          My Notes
+        </Link>
         {user.role === 'admin' && (
           <Link
             href="/users"
@@ -105,6 +106,19 @@ export default function Profile() {
             View All Users
           </Link>
         )}
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#dc3545',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer'
+          }}
+        >
+          Logout
+        </button>
       </div>
 
       <div style={{ marginTop: '1rem', textAlign: 'center' }}>

@@ -17,6 +17,9 @@ export default function Home() {
         <Link href="/users" style={{ padding: '1rem', border: '1px solid #ccc', borderRadius: '4px', textAlign: 'center' }}>
           Users (Admin)
         </Link>
+        <Link href="/notes" style={{ padding: '1rem', border: '1px solid #ccc', borderRadius: '4px', textAlign: 'center' }}>
+          Notes
+        </Link>
       </div>
     </main>
   )
