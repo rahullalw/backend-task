@@ -1,5 +1,5 @@
 import express from 'express';
-import { register, login } from '../controllers/auth.js';
+import { register, login, logout } from '../controllers/auth.js';
 
 const router = express.Router();
 
@@ -78,6 +78,28 @@ router.post('/register', register);
  *               $ref: '#/components/schemas/Error'
  */
 router.post('/login', login);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Logout (client should discard token)
+ *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logout successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Logout successful
+ */
+router.post('/logout', logout);
 
 export default router;
 

@@ -4,7 +4,7 @@ import { comparePassword } from '../utils/password.js';
 
 export const register = async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const { email, password } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
@@ -14,14 +14,11 @@ export const register = async (req, res) => {
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
     }
-    // if (role && !['user', 'admin'].includes(role)) {
-    //   return res.status(400).json({ message: 'Invalid role. Must be "user" or "admin"' });
-    // }
 
     const user = new User({
       email,
       password,
-      role: role || 'user',
+      role: 'user',
     });
 
     await user.save();
@@ -74,5 +71,10 @@ export const login = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: 'Error logging in', error: error.message });
   }
+};
+
+export const logout = async (req, res) => {
+  //remember to discard token 
+  res.json({ message: 'Logout successful' });
 };
 

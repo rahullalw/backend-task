@@ -4,6 +4,9 @@ import dotenv from 'dotenv';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
 import connectDB from './config/database.js';
+import { connectRedis } from './config/redis.js';
+import { globalRateLimiter } from './middleware/rateLimiter.js';
+import { seedAdmin } from './utils/seedAdmin.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/user.js';
 import noteRoutes from './routes/note.js';
@@ -18,7 +21,18 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Global rate limiting
+app.use('/api', globalRateLimiter);
+
+// Connect to database and redis
 connectDB();
+connectRedis();
+
+// Seed admin user when database is connected
+import mongoose from 'mongoose';
+mongoose.connection.once('open', async () => {
+  await seedAdmin();
+});
 
 // Swagger Documentation
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
@@ -32,7 +46,11 @@ app.use('/api/users', userRoutes);
 app.use('/api/notes', noteRoutes);
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Server is running' });
+  res.json({ 
+    status: 'OK', 
+    message: 'Server is running',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.listen(PORT, () => {
