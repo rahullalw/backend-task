@@ -1,5 +1,6 @@
 import User from '../models/user.js';
-import { hashPassword } from './password.js';
+import dotenv from 'dotenv';
+dotenv.config();
 
 export const seedAdmin = async () => {
   try {
@@ -12,10 +13,9 @@ export const seedAdmin = async () => {
       return;
     }
 
-    const hashedPassword = await hashPassword(password);
     const adminUser = new User({
       email,
-      password: hashedPassword,
+      password,
       role: 'admin',
     });
 
