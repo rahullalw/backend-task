@@ -4,13 +4,17 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { setAuth } from '@/utils/api'
-
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Separator } from '@/components/ui/separator'
 export default function Register() {
   const router = useRouter()
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    role: 'user'
+    password: ''
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,7 +40,6 @@ export default function Register() {
       }
 
       setAuth(data.token, data.user)
-      alert('Registration successful!')
       router.push('/profile')
     } catch (err) {
       setError(err.message)
@@ -46,73 +49,72 @@ export default function Register() {
   }
 
   return (
-    <main style={{ padding: '2rem', maxWidth: '400px', margin: '0 auto' }}>
-      <h1 style={{ marginBottom: '2rem', textAlign: 'center' }}>Register</h1>
-      
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div>
-          <label htmlFor="email" style={{ display: 'block', marginBottom: '0.5rem' }}>Email:</label>
-          <input
-            type="email"
-            id="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required
-            style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-        </div>
+    <main className="flex-1 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-glow-lg border-2">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-3xl font-bold text-center">
+            <span className="gradient-text">Create Account</span>
+          </CardTitle>
+          <CardDescription className="text-center text-base">
+            Enter your information to create a new account
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="name@example.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+                disabled={loading}
+              />
+            </div>
 
-        <div>
-          <label htmlFor="password" style={{ display: 'block', marginBottom: '0.5rem' }}>Password:</label>
-          <input
-            type="password"
-            id="password"
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            required
-            minLength={6}
-            style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-        </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Minimum 6 characters"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+                minLength={6}
+                disabled={loading}
+              />
+            </div>
 
-        <div>
-          <label htmlFor="role" style={{ display: 'block', marginBottom: '0.5rem' }}>Role:</label>
-          <select
-            id="role"
-            value={formData.role}
-            onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-            style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: '4px' }}
-          >
-            <option value="user">User</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-        {error && <div style={{ color: 'red', padding: '0.5rem' }}>{error}</div>}
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? 'Registering...' : 'Register'}
+            </Button>
+          </form>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: '0.75rem',
-            backgroundColor: '#0070f3',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1
-          }}
-        >
-          {loading ? 'Registering...' : 'Register'}
-        </button>
-      </form>
+          <Separator className="my-6" />
 
-      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-        <Link href="/login">Already have an account? Login</Link>
-      </div>
-      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-        <Link href="/">← Back to Home</Link>
-      </div>
+          <div className="space-y-2 text-center text-sm">
+            <div>
+              <Link href="/login" className="text-primary hover:underline">
+                Already have an account? Login
+              </Link>
+            </div>
+            <div>
+              <Link href="/" className="text-muted-foreground hover:underline">
+                ← Back to Home
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   )
 }

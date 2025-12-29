@@ -4,6 +4,12 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { setAuth } from '@/utils/api'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Separator } from '@/components/ui/separator'
 
 export default function Login() {
   const router = useRouter()
@@ -35,7 +41,6 @@ export default function Login() {
       }
 
       setAuth(data.token, data.user)
-      alert('Login successful!')
       router.push('/profile')
     } catch (err) {
       setError(err.message)
@@ -45,59 +50,71 @@ export default function Login() {
   }
 
   return (
-    <main style={{ padding: '2rem', maxWidth: '400px', margin: '0 auto' }}>
-      <h1 style={{ marginBottom: '2rem', textAlign: 'center' }}>Login</h1>
-      
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div>
-          <label htmlFor="email" style={{ display: 'block', marginBottom: '0.5rem' }}>Email:</label>
-          <input
-            type="email"
-            id="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required
-            style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-        </div>
+    <main className="flex-1 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-glow-lg border-2">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-3xl font-bold text-center">
+            <span className="gradient-text">Login</span>
+          </CardTitle>
+          <CardDescription className="text-center text-base">
+            Enter your credentials to access your account
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="name@example.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+                disabled={loading}
+              />
+            </div>
 
-        <div>
-          <label htmlFor="password" style={{ display: 'block', marginBottom: '0.5rem' }}>Password:</label>
-          <input
-            type="password"
-            id="password"
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            required
-            style={{ width: '100%', padding: '0.5rem', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-        </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+                disabled={loading}
+              />
+            </div>
 
-        {error && <div style={{ color: 'red', padding: '0.5rem' }}>{error}</div>}
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: '0.75rem',
-            backgroundColor: '#0070f3',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1
-          }}
-        >
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? 'Logging in...' : 'Login'}
+            </Button>
+          </form>
 
-      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-        <Link href="/register">Don't have an account? Register</Link>
-      </div>
-      <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-        <Link href="/">← Back to Home</Link>
-      </div>
+          <Separator className="my-6" />
+
+          <div className="space-y-2 text-center text-sm">
+            <div>
+              <Link href="/register" className="text-primary hover:underline">
+                Don't have an account? Register
+              </Link>
+            </div>
+            <div>
+              <Link href="/" className="text-muted-foreground hover:underline">
+                ← Back to Home
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   )
 }

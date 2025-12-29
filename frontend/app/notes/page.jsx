@@ -4,13 +4,30 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { apiRequest, getUser } from '@/utils/api'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Separator } from '@/components/ui/separator'
+import { Plus, Edit, Trash2, ArrowLeft } from 'lucide-react'
 
 export default function Notes() {
   const router = useRouter()
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showForm, setShowForm] = useState(false)
+  const [dialogOpen, setDialogOpen] = useState(false)
   const [editingNote, setEditingNote] = useState(null)
   const [formData, setFormData] = useState({ title: '', content: '' })
 
@@ -34,11 +51,30 @@ export default function Notes() {
       }
 
       setNotes(data.notes || [])
+      setError('')
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleOpenDialog = (note = null) => {
+    if (note) {
+      setEditingNote(note)
+      setFormData({ title: note.title, content: note.content })
+    } else {
+      setEditingNote(null)
+      setFormData({ title: '', content: '' })
+    }
+    setDialogOpen(true)
+  }
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false)
+    setEditingNote(null)
+    setFormData({ title: '', content: '' })
+    setError('')
   }
 
   const handleSubmit = async (e) => {
@@ -60,19 +96,11 @@ export default function Notes() {
         throw new Error(data.message || 'Failed to save note')
       }
 
-      setShowForm(false)
-      setEditingNote(null)
-      setFormData({ title: '', content: '' })
+      handleCloseDialog()
       fetchNotes()
     } catch (err) {
       setError(err.message)
     }
-  }
-
-  const handleEdit = (note) => {
-    setEditingNote(note)
-    setFormData({ title: note.title, content: note.content })
-    setShowForm(true)
   }
 
   const handleDelete = async (id) => {
@@ -96,228 +124,168 @@ export default function Notes() {
     }
   }
 
-  const handleCancel = () => {
-    setShowForm(false)
-    setEditingNote(null)
-    setFormData({ title: '', content: '' })
-  }
-
   if (loading) {
     return (
-      <main style={{ padding: '2rem', textAlign: 'center' }}>
-        <p>Loading notes...</p>
+      <main className="flex-1 container mx-auto p-4 md:p-6 lg:p-8 max-w-6xl">
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-64" />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i}>
+                <CardHeader>
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-20 w-full" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       </main>
     )
   }
 
   return (
-    <main style={{ padding: '2rem', maxWidth: '1000px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 style={{ margin: 0 }}>My Notes</h1>
-        <button
-          onClick={() => setShowForm(true)}
-          style={{
-            padding: '0.75rem 1.5rem',
-            backgroundColor: '#0070f3',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '1rem'
-          }}
-        >
-          + New Note
-        </button>
-      </div>
-
-      {error && (
-        <div style={{ 
-          color: 'red', 
-          padding: '1rem', 
-          marginBottom: '1rem', 
-          border: '1px solid red', 
-          borderRadius: '4px',
-          backgroundColor: '#ffe6e6'
-        }}>
-          {error}
+    <main className="flex-1 container mx-auto p-4 md:p-6 lg:p-8 max-w-6xl">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight">
+              <span className="gradient-text">My Notes</span>
+            </h1>
+            <p className="text-muted-foreground mt-2 text-lg">
+              {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+            </p>
+          </div>
+          <Button onClick={() => handleOpenDialog()} size="lg" className="w-full sm:w-auto shadow-md hover:shadow-lg transition-all">
+            <Plus className="mr-2 h-4 w-4" />
+            New Note
+          </Button>
         </div>
-      )}
 
-      {showForm && (
-        <div style={{
-          border: '1px solid #ccc',
-          borderRadius: '4px',
-          padding: '1.5rem',
-          marginBottom: '2rem',
-          backgroundColor: '#f9f9f9'
-        }}>
-          <h2 style={{ marginTop: 0 }}>
-            {editingNote ? 'Edit Note' : 'Create New Note'}
-          </h2>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label htmlFor="title" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-                Title:
-              </label>
-              <input
-                type="text"
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                required
-                maxLength={200}
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  border: '1px solid #ccc',
-                  borderRadius: '4px',
-                  fontSize: '1rem'
-                }}
-              />
-            </div>
-            <div>
-              <label htmlFor="content" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-                Content:
-              </label>
-              <textarea
-                id="content"
-                value={formData.content}
-                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                required
-                rows={6}
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  border: '1px solid #ccc',
-                  borderRadius: '4px',
-                  fontSize: '1rem',
-                  fontFamily: 'inherit',
-                  resize: 'vertical'
-                }}
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <button
-                type="submit"
-                style={{
-                  padding: '0.75rem 1.5rem',
-                  backgroundColor: '#28a745',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '1rem'
-                }}
-              >
-                {editingNote ? 'Update' : 'Create'}
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                style={{
-                  padding: '0.75rem 1.5rem',
-                  backgroundColor: '#6c757d',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '1rem'
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+        {/* Error Alert */}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      {notes.length === 0 ? (
-        <div style={{
-          textAlign: 'center',
-          padding: '3rem',
-          border: '1px solid #ccc',
-          borderRadius: '4px',
-          backgroundColor: '#f9f9f9'
-        }}>
-          <p style={{ fontSize: '1.2rem', color: '#666' }}>No notes yet. Create your first note!</p>
-        </div>
-      ) : (
-        <div style={{ display: 'grid', gap: '1rem' }}>
-          {notes.map((note) => (
-            <div
-              key={note._id}
-              style={{
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                padding: '1.5rem',
-                backgroundColor: 'white',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
-                <h2 style={{ margin: 0, color: '#333' }}>{note.title}</h2>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button
-                    onClick={() => handleEdit(note)}
-                    style={{
-                      padding: '0.5rem 1rem',
-                      backgroundColor: '#0070f3',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem'
-                    }}
+        {/* Notes Grid */}
+        {notes.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <p className="text-lg text-muted-foreground mb-4">No notes yet</p>
+              <Button onClick={() => handleOpenDialog()} variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Create your first note
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {notes.map((note) => (
+              <Card key={note._id} className="card-hover shadow-glow border-2 border-transparent hover:border-primary/20">
+                <CardHeader>
+                  <CardTitle className="line-clamp-2">{note.title}</CardTitle>
+                  <CardDescription>
+                    {new Date(note.createdAt).toLocaleDateString()}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground line-clamp-4 whitespace-pre-wrap">
+                    {note.content}
+                  </p>
+                </CardContent>
+                <CardFooter className="flex justify-between gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleOpenDialog(note)}
+                    className="flex-1"
                   >
+                    <Edit className="mr-2 h-4 w-4" />
                     Edit
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
                     onClick={() => handleDelete(note._id)}
-                    style={{
-                      padding: '0.5rem 1rem',
-                      backgroundColor: '#dc3545',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem'
-                    }}
+                    className="flex-1"
                   >
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Delete
-                  </button>
-                </div>
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Back Link */}
+        <div className="pt-4">
+          <Button asChild variant="ghost">
+            <Link href="/profile">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Profile
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Create/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>{editingNote ? 'Edit Note' : 'Create New Note'}</DialogTitle>
+            <DialogDescription>
+              {editingNote ? 'Update your note below.' : 'Fill in the details to create a new note.'}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-4 py-4">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  placeholder="Enter note title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                  maxLength={200}
+                />
               </div>
-              <p style={{ 
-                margin: '0.5rem 0', 
-                color: '#555', 
-                whiteSpace: 'pre-wrap',
-                lineHeight: '1.6'
-              }}>
-                {note.content}
-              </p>
-              <div style={{ 
-                marginTop: '1rem', 
-                fontSize: '0.875rem', 
-                color: '#999',
-                borderTop: '1px solid #eee',
-                paddingTop: '0.5rem'
-              }}>
-                Created: {new Date(note.createdAt).toLocaleString()}
-                {note.updatedAt !== note.createdAt && (
-                  <span> • Updated: {new Date(note.updatedAt).toLocaleString()}</span>
-                )}
+              <div className="space-y-2">
+                <Label htmlFor="content">Content</Label>
+                <Textarea
+                  id="content"
+                  placeholder="Enter note content"
+                  value={formData.content}
+                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                  required
+                  rows={8}
+                  className="resize-none"
+                />
               </div>
             </div>
-          ))}
-        </div>
-      )}
-
-      <div style={{ marginTop: '2rem', textAlign: 'center' }}>
-        <Link href="/profile" style={{ color: '#0070f3', textDecoration: 'none' }}>
-          ← Back to Profile
-        </Link>
-      </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={handleCloseDialog}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                {editingNote ? 'Update' : 'Create'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </main>
   )
 }
-
